@@ -187,12 +187,21 @@ function cellVal(c){
   }
   return c.v ?? c.f ?? '';
 }
+const mkDate = (y,m,d) => (m>=1 && m<=12 && d>=1 && d<=31) ? new Date(y, m-1, d) : null;
 function toDate(v){
-  if (v instanceof Date) return v;
+  if (v instanceof Date) return isNaN(v) ? null : v;
   if (v == null || v === '') return null;
+  if (typeof v === 'number' || /^\d{5}(\.\d+)?$/.test(String(v).trim())) {      // Sheets serial number e.g. 46065.48
+    const n = Number(v); if (n > 20000 && n < 80000) { const d = new Date(Date.UTC(1899,11,30) + Math.floor(n)*86400000); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); }
+    return null;
+  }
   const s = String(v).trim(); let m;
-  if ((m = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/))) return new Date(+m[1], +m[2]-1, +m[3]);
-  if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))) return new Date(+m[3], +m[2]-1, +m[1]); // DD/MM/YYYY
+  if ((m = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/))) return mkDate(+m[1], +m[2], +m[3]);   // YYYY-MM-DD
+  if ((m = s.match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/))) return mkDate(+m[1], +m[2], +m[3]); // YYYY/MM/DD
+  if ((m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/))) {                          // DD/MM/YYYY (or M/D/YYYY if DD/MM impossible)
+    return mkDate(+m[3], +m[2], +m[1]) || mkDate(+m[3], +m[1], +m[2]);
+  }
+  const t = Date.parse(s); if (!isNaN(t)) { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }  // e.g. "21-Aug-2026"
   return null;
 }
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -202,10 +211,11 @@ function parseTable(tbl){
   const labels = tbl.cols.map(c => clean(c.label).toLowerCase());
   const idx = {}; for (const k in COL) idx[k] = labels.indexOf(COL[k].toLowerCase());
   const get = (r,k) => idx[k] < 0 ? '' : cellVal(r.c[idx[k]]);
+  const getF = (r,k) => { const c = idx[k] < 0 ? null : r.c[idx[k]]; return c && c.f != null ? c.f : ''; };
   const out = [];
   for (const r of tbl.rows){
     if (!r || !r.c) continue;
-    const d = toDate(get(r,'date')) || toDate(get(r,'visitStart'));
+    const d = toDate(get(r,'date')) || toDate(getF(r,'date')) || toDate(get(r,'visitStart')) || toDate(getF(r,'visitStart'));
     if (!d) continue;
     let tariff = clean(get(r,'tariff')); if (/^residen/i.test(tariff)) tariff = 'Resident';
     const enType = clean(get(r,'enType')).toUpperCase();

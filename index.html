@@ -8,74 +8,75 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
 <style>
-  /* ============ CONFIG IS IN THE <script> AT THE BOTTOM ============ */
-  :root{
-    --red:#c3202b; --navy:#1d3a78; --orange:#ff8a00; --pill:#ffd24d;
-    --card:#ededed; --text:#222;
-  }
+  :root{--red:#c3202b;--navy:#1d3a78;--orange:#ff8a00;--pill:#ffd24d;--card:#ededed;--text:#222}
   *{box-sizing:border-box}
-  body{margin:0;font-family:Roboto,Arial,sans-serif;background:#fff;color:var(--text)}
-  .topbar{height:14px;background:linear-gradient(90deg,var(--red) 80%,var(--navy) 80%)}
-  nav.tabs{display:flex;gap:4px;padding:8px 16px 0;border-bottom:2px solid #eee}
-  nav.tabs a{padding:8px 18px;border-radius:8px 8px 0 0;text-decoration:none;color:#555;font-weight:500;background:#f4f4f4}
+  html,body{height:100%}
+  body{margin:0;font-family:Roboto,Arial,sans-serif;background:#fff;color:var(--text);display:flex;flex-direction:column;height:100vh;overflow:hidden}
+  .topbar{height:8px;flex:none;background:linear-gradient(90deg,var(--red) 80%,var(--navy) 80%)}
+  nav.tabs{display:flex;gap:4px;padding:4px 14px 0;border-bottom:2px solid #eee;flex:none}
+  nav.tabs a{padding:4px 16px;border-radius:8px 8px 0 0;text-decoration:none;color:#555;font-weight:500;font-size:13px;background:#f4f4f4}
   nav.tabs a.active{background:var(--navy);color:#fff}
-  .wrap{max-width:1400px;margin:0 auto;padding:10px 16px 0}
+  .wrap{flex:1;min-height:0;width:100%;margin:0 auto;padding:4px 14px 0;display:flex;flex-direction:column}
 
-  /* Header */
-  .head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
-  .title{display:flex;align-items:center;gap:10px}
-  .title h1{font-family:Orbitron,sans-serif;font-weight:500;color:var(--orange);font-size:clamp(18px,2.4vw,30px);margin:0}
-  .filters{display:flex;gap:8px;flex-wrap:wrap}
-  .filters select{appearance:none;-webkit-appearance:none;border:none;color:#fff;font:500 14px Roboto;padding:12px 34px 12px 22px;border-radius:24px;cursor:pointer;
+  .head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+  .title{display:flex;align-items:center;gap:8px;min-width:0}
+  .title svg{height:clamp(28px,5vh,46px);width:auto;flex:none}
+  .title h1{font-family:Orbitron,sans-serif;font-weight:500;color:var(--orange);font-size:clamp(16px,min(2.1vw,4vh),42px);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .filters{display:flex;gap:6px;flex:none}
+  .filters select{appearance:none;-webkit-appearance:none;border:none;color:#fff;font:500 clamp(12px,1.7vh,17px) Roboto;padding:clamp(5px,1.1vh,12px) 32px clamp(5px,1.1vh,12px) 18px;border-radius:24px;cursor:pointer;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='white'/%3E%3C/svg%3E");
-    background-repeat:no-repeat;background-position:right 14px center;min-width:130px}
+    background-repeat:no-repeat;background-position:right 12px center;min-width:clamp(100px,8vw,160px);max-width:240px}
   #fDept{background-color:#1565c0}#fYear{background-color:#43a047}#fMonth{background-color:#8e24aa}
   #fDate{background-color:#fbc02d;color:#222;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23222'/%3E%3C/svg%3E")}
   .filters select option{color:#222;background:#fff}
 
-  /* KPI row */
-  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 14px}
-  .kpi{display:flex;align-items:center;justify-content:center;gap:16px}
-  .kpi .ico{font-size:58px;line-height:1}
-  .kpi .ico.round{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:52px}
-  .kpi .lbl{font-size:22px;text-align:center}
-  .kpi .val{font-size:48px;text-align:center;line-height:1.1}
-  .rate{font-size:22px;color:#e53935;text-align:center}
-  .ratebar{width:110px;height:12px;background:#e6e6e6;border-radius:6px;overflow:hidden;margin:4px auto 0}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:2px 0 6px;flex:none;height:clamp(80px,15vh,190px)}
+  .kpi{display:flex;align-items:center;justify-content:center;gap:14px}
+  .kpi .ico{font-size:clamp(30px,8vh,90px);line-height:1}
+  .kpi .ico.round{width:clamp(50px,11vh,120px);height:clamp(50px,11vh,120px);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(28px,7vh,76px)}
+  .kpi .lbl{font-size:clamp(13px,2.8vh,30px);text-align:center}
+  .kpi .val{font-size:clamp(24px,6.5vh,72px);text-align:center;line-height:1.05}
+  .rate{font-size:clamp(12px,2.4vh,26px);color:#e53935;text-align:center}
+  .ratebar{width:110px;height:8px;background:#e6e6e6;border-radius:6px;overflow:hidden;margin:2px auto 0}
   .ratebar div{height:100%;background:#e53935;width:0}
-  .small{font-size:13px;color:#a0173a;text-align:center}
+  .small{font-size:clamp(10px,1.6vh,13px);color:#a0173a;text-align:center}
 
-  /* Cards */
-  .grid{display:grid;gap:14px;margin-bottom:14px}
-  .g4{grid-template-columns:1fr 1fr 1fr 1.6fr}
-  .g3{grid-template-columns:1fr 1.3fr 1.1fr}
-  .card{position:relative;background:var(--card);border:1px solid #999;border-radius:26px;padding:16px 14px 10px;min-height:205px}
-  .g3 .card{min-height:250px}
+  .grid{display:grid;gap:10px;margin-bottom:8px;min-height:0}
+  .row1{flex:1}.row2{flex:1.15}
+  .g4{grid-template-columns:1fr 1fr 1fr 1.5fr}
+  .g3{grid-template-columns:1fr 1.35fr 1.15fr}
+  .card{position:relative;background:var(--card);border:1px solid #999;border-radius:22px;padding:clamp(26px,4.4vh,46px) 12px 6px;min-height:0;display:flex;flex-direction:column;overflow:hidden}
   .card.white{background:#fff}
-  .pill{position:absolute;top:2px;right:10px;background:var(--pill);color:#fff;font-weight:700;font-size:17px;padding:6px 14px;border-radius:16px;text-shadow:0 0 2px rgba(0,0,0,.15);z-index:2}
-  .chartbox{position:relative;height:185px;margin-top:6px}
-  .g3 .chartbox{height:225px}
+  .pill{position:absolute;top:3px;right:10px;background:var(--pill);color:#fff;font-weight:700;font-size:clamp(12px,2.1vh,22px);padding:clamp(2px,.6vh,6px) 12px;border-radius:14px;text-shadow:0 0 2px rgba(0,0,0,.15);z-index:2}
+  .chartbox{position:relative;flex:1;min-height:0}
 
-  /* Disease table */
-  .dtbl{width:100%;border-collapse:collapse;margin-top:28px;font-size:13px}
-  .dtbl th{background:#3949ab;color:#fff;font-size:26px;text-align:left;padding:6px 14px}
-  .dtbl td{padding:6px 8px}
+  .dwrap{flex:1;min-height:0;display:flex;flex-direction:column}
+  .dtbl{width:100%;height:100%;border-collapse:collapse;font-size:clamp(10px,1.7vh,17px);table-layout:fixed}
+  .dtbl th{background:#3949ab;color:#fff;font-size:clamp(14px,3.2vh,34px);text-align:left;padding:2px 12px}
+  .dtbl td{padding:1px 6px;text-align:left;line-height:1.15;overflow:hidden}
   .dtbl tr:nth-child(odd) td{background:#00b8d4}
   .dtbl tr:nth-child(even) td{background:#b2ebf2}
-  .dtbl td.n{width:30px}.dtbl td.c{text-align:right;width:40px}
-  .pager{display:flex;justify-content:flex-end;align-items:center;gap:14px;font-size:13px;margin-top:8px}
-  .pager button{border:none;background:none;font-size:18px;cursor:pointer;color:#333}
+  .dtbl td.n{width:28px}.dtbl td.c{text-align:right;width:36px}
+  .pager{display:flex;justify-content:flex-end;align-items:center;gap:10px;font-size:clamp(11px,1.5vh,15px);flex:none;padding-top:2px}
+  .pager button{border:none;background:none;font-size:16px;cursor:pointer;color:#333;padding:0 4px}
   .pager button:disabled{color:#bbb;cursor:default}
 
-  footer{background:linear-gradient(90deg,#fff 0 22%,var(--navy) 22%);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:8px 20px;min-height:46px}
-  footer .brand{color:var(--navy);font-weight:700;font-size:13px}
-  footer .member{font-weight:700;letter-spacing:.5px}
-  .status{font-size:12px;color:#777;text-align:right;padding:2px 16px 6px}
-  .status button{margin-left:8px;border:1px solid #ccc;background:#fff;border-radius:12px;padding:2px 10px;cursor:pointer}
-  .empty{display:flex;align-items:center;justify-content:center;height:100%;color:#999;font-size:14px}
+  footer{flex:none;background:linear-gradient(90deg,#fff 0 22%,var(--navy) 22%);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 16px;height:clamp(26px,4vh,40px);font-size:12px}
+  footer .brand{color:var(--navy);font-weight:700}
+  footer .right{display:flex;align-items:center;gap:14px}
+  footer .member{font-weight:700;letter-spacing:.5px;font-size:13px}
+  .status{color:#cfd8ff;font-size:11px}
+  .status button{margin-left:6px;border:1px solid #8fa3d8;background:transparent;color:#fff;border-radius:10px;padding:1px 8px;cursor:pointer;font-size:11px}
   #loading{position:fixed;inset:0;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-size:18px;z-index:9;flex-direction:column;gap:8px}
 
-  @media (max-width:1100px){.g4,.g3{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:1fr 1fr}}
+  /* small screens (phone/tablet portrait): allow scrolling */
+  @media (max-width:1000px),(max-height:520px){
+    body{height:auto;overflow:auto}
+    .head{flex-wrap:wrap}.filters{flex-wrap:wrap}
+    .kpis{grid-template-columns:1fr 1fr;height:auto}
+    .g4,.g3{grid-template-columns:1fr 1fr}
+    .card{height:260px}
+  }
   @media (max-width:640px){.g4,.g3,.kpis{grid-template-columns:1fr}}
 </style>
 </head>
@@ -110,35 +111,34 @@
     <div class="kpi"><div class="ico round" style="background:#ef5373">👩</div><div><div class="lbl" style="color:#ff7043">Female</div><div class="val" id="kFemale" style="color:#f4511e">0</div></div></div>
   </div>
 
-  <div class="grid g4">
+  <div class="grid g4 row1">
     <div class="card"><span class="pill">Type of case</span><div class="chartbox"><canvas id="cCase"></canvas></div></div>
     <div class="card"><span class="pill">Gender</span><div class="chartbox"><canvas id="cGender"></canvas></div></div>
     <div class="card"><span class="pill">Tariff</span><div class="chartbox"><canvas id="cTariff"></canvas></div></div>
     <div class="card white"><span class="pill">Age Group</span><div class="chartbox"><canvas id="cAge"></canvas></div></div>
   </div>
 
-  <div class="grid g3">
+  <div class="grid g3 row2">
     <div class="card"><span class="pill">Payment</span><div class="chartbox"><canvas id="cPay"></canvas></div></div>
     <div class="card"><span class="pill">Department</span><div class="chartbox"><canvas id="cDept"></canvas></div></div>
     <div class="card white"><span class="pill">Top 5 diseases</span>
-      <table class="dtbl"><thead><tr><th colspan="3">Diseases</th></tr></thead><tbody id="dBody"></tbody></table>
+      <div class="dwrap"><table class="dtbl"><colgroup><col style="width:30px"><col><col style="width:40px"></colgroup><thead><tr><th colspan="3">Diseases</th></tr></thead><tbody id="dBody"></tbody></table></div>
       <div class="pager"><span id="dInfo">0 - 0 / 0</span><button id="dPrev">‹</button><button id="dNext">›</button></div>
     </div>
   </div>
 </div>
 
-<div class="status"><span id="status">–</span><button id="btnRefresh">⟳ Refresh</button></div>
 <footer>
   <span class="brand">ROYAL ANGKOR INTERNATIONAL HOSPITAL</span>
-  <span class="member">MEMBER OF BDMS</span>
+  <span class="right"><span class="status"><span id="status">–</span><button id="btnRefresh">⟳ Refresh</button></span><span class="member">MEMBER OF BDMS</span></span>
 </footer>
 <div id="loading"><div>Loading data from Google Sheet…</div><div id="loadErr" style="color:#c62828;font-size:14px;max-width:600px;text-align:center"></div></div>
 
 <script>
 /* ===================== CONFIG ===================== */
 const CONFIG = {
-  SHEET_ID: '1JjfKf_ppZiVZDrf1fEHFiskod4-DH-GVq--KAJiKuVg',
-  SHEET_NAME: 'Part1',          // tab that holds the visit rows
+  SHEET_ID: '1vEvQfdeniDSnpQ9k_4ZdFWCHC971aRCQOXLfgembics',
+  SHEET_GID: '0',               // tab id (the number after gid= in the sheet URL) – works even if the tab is renamed
   AUTO_REFRESH_MIN: 5,          // re-load the sheet every N minutes (0 = off)
   OPD_ONLY: false,              // true = count only rows whose "EN Type" is OPD (admit = 0 then)
 };
@@ -151,7 +151,9 @@ const COL = {
 /* ================================================== */
 
 Chart.register(ChartDataLabels);
+const FS = () => Math.round(Math.max(10, Math.min(17, innerHeight/72)));  // chart font size follows screen height
 Chart.defaults.font.family = 'Roboto, Arial, sans-serif';
+Chart.defaults.font.size = FS();
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const PALETTE = ['#1a73e8','#12b5cb','#e52592','#e8710a','#f9ab00','#7cb342','#5e35b1','#03a9f4','#c2185b','#8d6e63','#26a69a','#9e9e9e'];
 const FIXED = {
@@ -173,7 +175,7 @@ function loadSheet(){
     function cleanup(){ clearTimeout(t); delete window[cb]; s.remove(); }
     window[cb] = res => { cleanup(); res.status === 'error' ? reject(new Error(res.errors.map(e=>e.detailed_message||e.message).join('; '))) : resolve(res.table); };
     s.onerror = () => { cleanup(); reject(new Error('Network error loading Google Sheet')); };
-    s.src = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?headers=1&sheet=${encodeURIComponent(CONFIG.SHEET_NAME)}&tqx=responseHandler:${cb}&_=${Date.now()}`;
+    s.src = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?headers=1&gid=${encodeURIComponent(CONFIG.SHEET_GID)}&tqx=responseHandler:${cb}&_=${Date.now()}`;
     document.body.appendChild(s);
   });
 }
@@ -270,12 +272,12 @@ function donut(id, entries){
     type:'doughnut',
     data:{labels, datasets:[{data, backgroundColor:colorsFor(labels), borderColor:'#fff', borderWidth:1, hoverOffset:10}]},
     options:{
-      responsive:true, maintainAspectRatio:false, cutout:'52%',
-      layout:{padding:{top:22,bottom:4}},
+      responsive:true, maintainAspectRatio:false, cutout:'50%',
+      layout:{padding:4},
       plugins:{
-        legend:{position:'right', labels:{boxWidth:10, usePointStyle:true, pointStyle:'circle', font:{size:11}}},
+        legend:{position:'right', labels:{boxWidth:FS()*0.8, padding:FS()*0.6, usePointStyle:true, pointStyle:'circle', font:{size:FS()}}},
         tooltip:{callbacks:{label:c => ` ${c.label}: ${c.raw} (${(c.raw/total*100).toFixed(1)}%)`}},
-        datalabels:{color:'#222', font:{size:11}, formatter:v => total && v/total >= 0.05 ? (v/total*100).toFixed(1)+'%' : '', anchor:'center'}
+        datalabels:{color:'#222', font:{size:FS()-1}, formatter:v => total && v/total >= 0.04 ? (v/total*100).toFixed(1)+'%' : '', anchor:'center'}
       }
     }
   };
@@ -289,10 +291,10 @@ function ageChart(rows){
   const cfg = {
     type:'bar',
     data:{labels:entries.map(e=>e[0]), datasets:[{label:'Record Count', data:entries.map(e=>e[1]), backgroundColor:'#1a73e8'}]},
-    options:{responsive:true, maintainAspectRatio:false, layout:{padding:{top:18}},
-      scales:{y:{beginAtZero:true, ticks:{precision:0}, title:{display:true,text:'Record Count'}}, x:{grid:{display:false}}},
-      plugins:{legend:{position:'top',align:'start',labels:{boxWidth:22}},
-        datalabels:{color:'#fff', anchor:'end', align:'start', font:{weight:'bold',size:11}}}}
+    options:{responsive:true, maintainAspectRatio:false, layout:{padding:{top:4}},
+      scales:{y:{beginAtZero:true, ticks:{precision:0}, title:{display:true,text:'Record Count',font:{size:FS(),style:'italic'}}}, x:{grid:{display:false}}},
+      plugins:{legend:{position:'top',align:'start',labels:{boxWidth:FS()*2,font:{size:FS()}}},
+        datalabels:{color:'#fff', anchor:'end', align:'start', font:{weight:'bold',size:FS()}}}}
   };
   if (charts.cAge) { charts.cAge.data = cfg.data; charts.cAge.update(); }
   else charts.cAge = new Chart($('cAge'), cfg);
@@ -301,7 +303,7 @@ function ageChart(rows){
 function renderDiseases(){
   const per = 5, total = diseaseList.length, start = dPage*per;
   const page = diseaseList.slice(start, start+per);
-  $('dBody').innerHTML = page.length ? page.map((e,i) => `<tr><td class="n">${start+i+1}.</td><td>${e[0].replace(/</g,'&lt;')}</td><td class="c">${e[1]}</td></tr>`).join('')
+  $('dBody').innerHTML = page.length ? page.map((e,i) => `<tr><td class="n">${start+i+1}.</td><td title="${e[0].replace(/"/g,"&quot;")}">${e[0].replace(/</g,"&lt;")}</td><td class="c">${e[1]}</td></tr>`).join('')
                                      : `<tr><td colspan="3" style="text-align:center">No data</td></tr>`;
   $('dInfo').textContent = `${total ? start+1 : 0} - ${Math.min(start+per,total)} / ${total}`;
   $('dPrev').disabled = dPage === 0; $('dNext').disabled = start+per >= total;
@@ -343,7 +345,7 @@ async function refresh(manual){
     $('status').textContent = 'Updating…';
     const tbl = await loadSheet();
     ROWS = parseTable(tbl);
-    if (!ROWS.length) throw new Error('No rows with a valid date found. Check SHEET_NAME and the "Date_Time" column.');
+    if (!ROWS.length) throw new Error('No rows with a valid date found. Check SHEET_GID and the "Date_Time" column.');
     buildFilters(); render();
     $('loading').style.display = 'none';
     $('status').textContent = `${ROWS.length.toLocaleString()} records • last updated ${new Date().toLocaleString()}`;
@@ -353,6 +355,7 @@ async function refresh(manual){
     if (!ROWS.length) $('loadErr').textContent = e.message;
   }
 }
+let rzT; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (!ROWS.length) return; Chart.defaults.font.size = FS(); Object.values(charts).forEach(c => c.destroy()); charts = {}; render(); }, 300); });
 refresh();
 if (CONFIG.AUTO_REFRESH_MIN > 0) setInterval(refresh, CONFIG.AUTO_REFRESH_MIN*60*1000);
 </script>

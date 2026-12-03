@@ -95,10 +95,10 @@
       <h1 id="title">OPD Daily Report</h1>
     </div>
     <div class="filters">
-      <select id="fDept" title="Department"></select>
-      <select id="fYear" title="Years"></select>
-      <select id="fMonth" title="Months"></select>
-      <select id="fDate" title="Date"></select>
+      <select autocomplete="off" id="fDept" title="Department"></select>
+      <select autocomplete="off" id="fYear" title="Years"></select>
+      <select autocomplete="off" id="fMonth" title="Months"></select>
+      <select autocomplete="off" id="fDate" title="Date"></select>
     </div>
   </div>
 
@@ -164,6 +164,7 @@ const FIXED = {
 const AGE_BINS = [['<4',0,3],['4-14',4,14],['15-24',15,24],['25-34',25,34],['35-44',35,44],['45-54',45,54],['55-64',55,64],['65-74',65,74],['75+',75,200]];
 
 let ROWS = [], charts = {}, diseaseList = [], dPage = 0, firstLoad = true;
+let followLatest = true, LATEST_KEY = '';   // stay on the newest day when new data arrives, unless the user picked another day
 const $ = id => document.getElementById(id);
 
 /* ---------- Load via Google Visualization JSONP (works on GitHub Pages, no CORS issue) ---------- */
@@ -245,10 +246,12 @@ function buildFilters(){
   const depts = [...new Set(ROWS.map(r => r.dept).filter(Boolean))].sort();
   fillSelect($('fDept'), [{v:'',t:'Department'}, ...depts.map(d => ({v:d,t:d}))], true);
   const years = [...new Set(ROWS.map(r => r.y))].sort((a,b)=>b-a);
-  fillSelect($('fYear'), years.map(y => ({v:String(y),t:String(y)})), !firstLoad);
-  if (firstLoad) $('fYear').value = String(latest.getFullYear());
-  buildMonths(firstLoad ? latest.getMonth() : null);
-  buildDates(firstLoad ? ymd(latest) : null);
+  const jump = firstLoad || followLatest;
+  LATEST_KEY = ymd(latest);
+  fillSelect($('fYear'), years.map(y => ({v:String(y),t:String(y)})), !jump);
+  if (jump) $('fYear').value = String(latest.getFullYear());
+  buildMonths(jump ? latest.getMonth() : null);
+  buildDates(jump ? LATEST_KEY : null);
   firstLoad = false;
 }
 function buildMonths(force){
@@ -343,9 +346,9 @@ function render(){
 
 /* ---------- Events ---------- */
 $('fDept').onchange = render;
-$('fYear').onchange = () => { $('fMonth').dataset.touched=''; buildMonths(); buildDates(); render(); };
-$('fMonth').onchange = () => { $('fMonth').dataset.touched='1'; $('fDate').value=''; buildDates(); render(); };
-$('fDate').onchange = render;
+$('fYear').onchange = () => { followLatest = false; $('fMonth').dataset.touched=''; buildMonths(); buildDates(); render(); };
+$('fMonth').onchange = () => { followLatest = false; $('fMonth').dataset.touched='1'; $('fDate').value=''; buildDates(); render(); };
+$('fDate').onchange = () => { followLatest = ($('fDate').value === LATEST_KEY); render(); };
 $('dPrev').onclick = () => { if (dPage>0){dPage--; renderDiseases();} };
 $('dNext').onclick = () => { dPage++; renderDiseases(); };
 $('btnRefresh').onclick = () => refresh(true);
@@ -366,6 +369,14 @@ async function refresh(manual){
   }
 }
 let rzT; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (!ROWS.length) return; Chart.defaults.font.size = FS(); Object.values(charts).forEach(c => c.destroy()); charts = {}; render(); }, 300); });
+// Always show the newest day when the dashboard is opened / reopened / brought back to the screen
+function goLatest(){ followLatest = true; $('fDept').value = ''; refresh(); }
+addEventListener('pageshow', e => { if (e.persisted) goLatest(); });          // page restored from browser cache (Back button)
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (hiddenAt && Date.now() - hiddenAt > 60*1000) goLatest();           // tab came back after > 1 minute
+});
 refresh();
 if (CONFIG.AUTO_REFRESH_MIN > 0) setInterval(refresh, CONFIG.AUTO_REFRESH_MIN*60*1000);
 </script>
